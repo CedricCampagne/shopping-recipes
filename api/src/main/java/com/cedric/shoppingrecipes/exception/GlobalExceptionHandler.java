@@ -17,8 +17,11 @@ import com.cedric.shoppingrecipes.shoppinglist.exception.ShoppingListNotFoundExc
 
 import com.cedric.shoppingrecipes.user.exception.UserNotFoundException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.validation.FieldError;
@@ -38,6 +41,8 @@ import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(IngredientConflictException.class)
     public ResponseEntity<ErrorResponse> handleIngredientConflict(IngredientConflictException ex) {
@@ -211,5 +216,29 @@ public class GlobalExceptionHandler {
         ErrorResponse error = new ErrorResponse(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(),
                 "Type de contenu non supporté : application/json attendu", null);
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(error);
+    }
+
+
+
+
+
+
+
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
+        // Les exceptions que Spring sait déjà traduire en statut HTTP (paramètre manquant...) gardent leur statut 4xx
+        if (ex instanceof org.springframework.web.ErrorResponse springError) {
+            HttpStatusCode status = springError.getStatusCode();
+            if (status.is4xxClientError()) {
+                return ResponseEntity.status(status)
+                        .body(new ErrorResponse(status.value(), "Requête invalide", null));
+            }
+        }
+
+        log.error("Erreur inattendue", ex);
+        ErrorResponse error = new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                "Une erreur interne est survenue", null);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
     }
 }

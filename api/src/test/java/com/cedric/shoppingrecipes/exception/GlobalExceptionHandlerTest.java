@@ -98,4 +98,10 @@ class GlobalExceptionHandlerTest {
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
         assertEquals(404, response.getBody().status());
     }
+
+
+
+
+
+
 }
