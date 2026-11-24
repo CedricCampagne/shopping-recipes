@@ -9,11 +9,6 @@ public class RecipeNotFoundException extends RuntimeException{
         this.recipeId = recipeId;
     }
 
-    public RecipeNotFoundException(String name) {
-        super("Recipe not found: " + name);
-        this.recipeId = null;
-    }
-
     public Long getRecipeId() {
         return recipeId;
     }

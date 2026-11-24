@@ -60,21 +60,6 @@ public class RecipeService {
         return recipeMapper.toDetailResponse(recipe);
     }
 
-    public RecipeDetailResponse findByName(String name) {
-        Recipe recipe = recipeRepository.findByName(name)
-                .orElseThrow(() -> new RecipeNotFoundException(name));
-
-        return recipeMapper.toDetailResponse(recipe);
-    }
-
-    public List<RecipeDetailResponse> searchByDescription(String keyword) {
-
-        return recipeRepository.searchByDescription(keyword)
-                .stream()
-                .map(recipeMapper::toDetailResponse)
-                .toList();
-    }
-
     public RecipeDetailResponse create(CreateRecipeRequest request) {
 
         checkNoDuplicateIngredients(

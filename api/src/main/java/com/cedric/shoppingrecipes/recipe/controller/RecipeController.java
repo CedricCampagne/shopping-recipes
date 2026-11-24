@@ -30,15 +30,6 @@ public class RecipeController {
         return recipeService.findById(id);
     }
 
-    @GetMapping("/name/{name}")
-    public RecipeDetailResponse findByName(@PathVariable String name) {
-        return recipeService.findByName(name);
-    }
-
-    @GetMapping("/search/{keyword}")
-    public List<RecipeDetailResponse> searchByDescription(@PathVariable String keyword) {
-        return recipeService.searchByDescription(keyword);
-    }
 
     @PostMapping
     public RecipeDetailResponse create(@Valid @RequestBody CreateRecipeRequest request) {
