@@ -17,3 +17,6 @@ dist/
 
 # OS
 .DS_Store
+
+### ficiher edite lors des test curl
+cookies.txt
