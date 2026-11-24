@@ -2,7 +2,7 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { RecipeIngredient } from '../../recipes/models/recipe-ingredient';
 import { CreateShoppingRequest } from '../models/create-shopping-list-request';
 import { HttpClient } from '@angular/common/http';
-import { ShoppingListResponse } from '../models/shoppin-list-response';
+import { ShoppingListResponse } from '../models/shopping-list-response';
 
 @Injectable({ providedIn: 'root' })
 export class shoppingListService {
