@@ -1,21 +1,24 @@
 package com.cedric.shoppingrecipes.exception;
 
 import static org.mockito.Mockito.mock;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 import com.cedric.shoppingrecipes.ingredient.controller.IngredientController;
 import com.cedric.shoppingrecipes.ingredient.service.IngredientService;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 class GlobalExceptionHandlerTest {
 
@@ -66,5 +69,33 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("La valeur du paramètre « id » est invalide"));
+    }
+
+    @Test
+    void shouldReturnErrorResponseWhenMethodIsNotAllowed() throws Exception {
+        mockMvc.perform(patch("/ingredients/1"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(header().exists("Allow"))
+                .andExpect(jsonPath("$.status").value(405))
+                .andExpect(jsonPath("$.message").value("Méthode HTTP non autorisée pour cette route"));
+    }
+
+    @Test
+    void shouldReturnErrorResponseWhenContentTypeIsNotSupported() throws Exception {
+        mockMvc.perform(post("/ingredients")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("x"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.status").value(415))
+                .andExpect(jsonPath("$.message").value("Type de contenu non supporté : application/json attendu"));
+    }
+
+    @Test
+    void shouldReturnErrorResponseWhenResourceIsNotFound() {
+        ResponseEntity<ErrorResponse> response = new GlobalExceptionHandler()
+                .handleNoResourceFound(new NoResourceFoundException(HttpMethod.GET, "route-inconnue"));
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertEquals(404, response.getBody().status());
     }
 }
