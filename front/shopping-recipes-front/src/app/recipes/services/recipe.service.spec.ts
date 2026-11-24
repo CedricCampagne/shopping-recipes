@@ -39,7 +39,6 @@ describe('recipeService', ()=>{
                     {
                     ingredientId: 1,
                     quantityPerPerson: 2,
-                    unit: 'piece',
                     },
                 ],
             };
@@ -71,7 +70,6 @@ describe('recipeService', ()=>{
                 {
                     ingredientId: 1,
                     quantityPerPerson: 2,
-                    unit: 'piece',
                 },
                 ],
             };
