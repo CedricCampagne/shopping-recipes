@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,6 +28,11 @@ class GlobalExceptionHandlerUnexpectedErrorTest {
         @GetMapping("/param")
         String param(@RequestParam String q) {
             return q;
+        }
+
+        @GetMapping("/conflict")
+        String conflict() {
+            throw new DataIntegrityViolationException("ERREUR: contrainte uq_users_email_lower");
         }
     }
 
@@ -49,5 +55,14 @@ class GlobalExceptionHandlerUnexpectedErrorTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.message").value("Requête invalide"));
+    }
+
+    @Test
+    void shouldReturn409WithoutLeakingDetails_whenDatabaseConstraintIsViolated() throws Exception {
+        mockMvc.perform(get("/conflict"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.status").value(409))
+                .andExpect(jsonPath("$.message").value("Cette opération entre en conflit avec des données existantes"))
+                .andExpect(content().string(not(containsString("uq_users"))));
     }
 }

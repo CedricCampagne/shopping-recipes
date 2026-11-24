@@ -19,6 +19,7 @@ import com.cedric.shoppingrecipes.user.exception.UserNotFoundException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -218,6 +219,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).body(error);
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        log.warn("Violation d'une contrainte de la base : {}", ex.getMostSpecificCause().getMessage());
+        ErrorResponse error = new ErrorResponse(HttpStatus.CONFLICT.value(),
+                "Cette opération entre en conflit avec des données existantes", null);
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
+    }
 
 
 
@@ -225,6 +233,7 @@ public class GlobalExceptionHandler {
 
 
 
+    // handler generique doit tjr etre le denrier !!
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex) {
         // Les exceptions que Spring sait déjà traduire en statut HTTP (paramètre manquant...) gardent leur statut 4xx
