@@ -9,12 +9,13 @@ import { Ingredient } from "../../recipes/models/ingredient"
 
 describe('shoppingListService', ()=>{
 
-    describe('mergedItems', ()=>{
-        beforeEach(() => {
-            TestBed.configureTestingModule({
-            providers: [shoppingListService, provideHttpClient()],
-            });
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+        providers: [shoppingListService, provideHttpClient()],
         });
+    });
+
+    describe('mergedItems', ()=>{
 
         it('should return one ingredient when there is only one item', () => {
             // Arrange
@@ -244,7 +245,51 @@ describe('shoppingListService', ()=>{
         });
     });
 
-    // describe('addRecipe',()=>{
+    describe('updateServings', () => {
+        it('should recalculate only the items of the targeted recipe', () => {
+            // Arrange
+            const service = TestBed.inject(shoppingListService);
 
-    // });
+            const salade: Recipe = { id: 1, name: 'Salade', description: 'Une salade simple', servings: 4 };
+            const soupe: Recipe = { id: 2, name: 'Soupe', description: 'Une soupe', servings: 4 };
+            const tomato: Ingredient = { id: 1, name: 'Tomate', unit: 'piece' };
+
+            const saladeTomato: RecipeIngredient = {
+                id: 1,
+                recipe: salade,
+                ingredient: tomato,
+                quantityPerPerson: 1,
+                unit: 'piece',
+                total: 4,
+                recipeAddUid: 0, // remplacé par addRecipe
+            };
+
+            const soupeTomato: RecipeIngredient = {
+                id: 2,
+                recipe: soupe,
+                ingredient: tomato,
+                quantityPerPerson: 2,
+                unit: 'piece',
+                total: 8,
+                recipeAddUid: 0, // remplacé par addRecipe
+            };
+
+            service.addRecipe(1, 4, 'Salade', [saladeTomato]);
+            service.addRecipe(2, 4, 'Soupe', [soupeTomato]);
+
+            const saladeUid = service.recipes()[0].uid;
+
+            // Act
+            service.updateServings(saladeUid, 6);
+
+            // Assert
+            const [saladeItem, soupeItem] = service.items();
+
+            expect(saladeItem.total).toBe(6);  // 1 par personne x 6
+            expect(soupeItem.total).toBe(8);   // la soupe ne bouge pas
+            expect(service.recipes()[0].servings).toBe(6);
+            expect(service.recipes()[1].servings).toBe(4);
+            expect(service.mergedItems()[0].total).toBe(14); // 6 + 8, même ingrédient et même unité
+        });
+    });
 });
