@@ -292,4 +292,50 @@ describe('shoppingListService', ()=>{
             expect(service.mergedItems()[0].total).toBe(14); // 6 + 8, même ingrédient et même unité
         });
     });
+
+        describe('deleteRecipeAndItems', () => {
+        it('should remove the recipe and only its own ingredients', () => {
+            // Arrange
+            const service = TestBed.inject(shoppingListService);
+
+            const salade: Recipe = { id: 1, name: 'Salade', description: 'Une salade simple', servings: 4 };
+            const soupe: Recipe = { id: 2, name: 'Soupe', description: 'Une soupe', servings: 4 };
+            const tomato: Ingredient = { id: 1, name: 'Tomate', unit: 'piece' };
+            const onion: Ingredient = { id: 2, name: 'Oignon', unit: 'piece' };
+
+            const saladeTomato: RecipeIngredient = {
+                id: 1,
+                recipe: salade,
+                ingredient: tomato,
+                quantityPerPerson: 1,
+                unit: 'piece',
+                total: 4,
+                recipeAddUid: 0,
+            };
+
+            const soupeOnion: RecipeIngredient = {
+                id: 2,
+                recipe: soupe,
+                ingredient: onion,
+                quantityPerPerson: 1,
+                unit: 'piece',
+                total: 4,
+                recipeAddUid: 0,
+            };
+
+            service.addRecipe(1, 4, 'Salade', [saladeTomato]);
+            service.addRecipe(2, 4, 'Soupe', [soupeOnion]);
+
+            const saladeUid = service.recipes()[0].uid;
+
+            // Act
+            service.deleteRecipeAndItems(saladeUid);
+
+            // Assert
+            expect(service.recipes()).toHaveLength(1);
+            expect(service.recipes()[0].name).toBe('Soupe');
+            expect(service.items()).toHaveLength(1);
+            expect(service.items()[0].ingredient.name).toBe('Oignon');
+        });
+    });
 });
