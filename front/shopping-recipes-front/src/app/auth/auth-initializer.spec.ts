@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { initializeAuth } from './auth-initializer';
 import { AuthStateService } from './services/auth-state.service';
+import { UserResponse } from './models/user-response';
 
 describe('initializeAuth', () => {
   let httpTesting: HttpTestingController;
@@ -62,5 +63,23 @@ describe('initializeAuth', () => {
     // Assert
     expect((error as { status: number }).status).toBe(500);
     expect(authState.currentUser()).toBeNull();
+  });
+
+  it('should restore the session when /auth/me returns the current user', () => {
+    // Arrange
+    const user: UserResponse = {
+      id: 1,
+      username: 'cedric',
+      email: 'cedric@test.com',
+    };
+
+    // Act
+    TestBed.runInInjectionContext(() => initializeAuth()).subscribe();
+
+    httpTesting.expectOne('http://localhost:8080/auth/me').flush(user);
+
+    // Assert
+    expect(authState.currentUser()).toEqual(user);
+    expect(authState.isLoggedIn()).toBe(true);
   });
 });
