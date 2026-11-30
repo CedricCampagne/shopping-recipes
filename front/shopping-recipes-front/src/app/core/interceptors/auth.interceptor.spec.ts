@@ -87,4 +87,22 @@ describe('authInterceptor', () => {
     expect(router.navigate).not.toHaveBeenCalled();
     expect((error as { status: number }).status).toBe(500);
   });
+
+  it('should not redirect on a 401 when nobody is logged in', () => {
+    // Arrange : personne n'est connecté (démarrage de l'app ou mauvais mot de passe)
+    let error: unknown;
+
+    // Act
+    http.get('http://localhost:8080/auth/me').subscribe({ error: (err) => (error = err) });
+
+    httpTesting.expectOne('http://localhost:8080/auth/me').flush('Non authentifié', {
+      status: 401,
+      statusText: 'Unauthorized',
+    });
+
+    // Assert
+    expect(router.navigate).not.toHaveBeenCalled();
+    expect(console.error).not.toHaveBeenCalled();
+    expect((error as { status: number }).status).toBe(401);
+  });
 });
