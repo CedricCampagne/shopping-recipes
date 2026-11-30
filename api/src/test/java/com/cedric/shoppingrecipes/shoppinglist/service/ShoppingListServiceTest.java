@@ -2,24 +2,37 @@ package com.cedric.shoppingrecipes.shoppinglist.service;
 
 import com.cedric.shoppingrecipes.ingredient.entity.Ingredient;
 import com.cedric.shoppingrecipes.recipe.entity.Recipe;
-import com.cedric.shoppingrecipes.recipe.repository.RecipeRepository;
 import com.cedric.shoppingrecipes.recipeingredient.entity.RecipeIngredient;
+import com.cedric.shoppingrecipes.shoppinglist.entity.ShoppingList;
+import com.cedric.shoppingrecipes.shoppinglist.entity.ShoppingListItem;
+import com.cedric.shoppingrecipes.user.entity.User;
+
+import com.cedric.shoppingrecipes.recipe.repository.RecipeRepository;
 import com.cedric.shoppingrecipes.recipeingredient.repository.RecipeIngredientRepository;
+import com.cedric.shoppingrecipes.shoppinglist.repository.ShoppingListRepository;
+import com.cedric.shoppingrecipes.user.repository.UserRepository;
+
 import com.cedric.shoppingrecipes.shoppinglist.dto.CreateShoppingListRequest;
 import com.cedric.shoppingrecipes.shoppinglist.dto.ShoppingListItemResponse;
 import com.cedric.shoppingrecipes.shoppinglist.dto.ShoppingListResponse;
+
 import com.cedric.shoppingrecipes.shoppinglist.mapper.ShoppingListMapper;
-import com.cedric.shoppingrecipes.shoppinglist.repository.ShoppingListRepository;
-import com.cedric.shoppingrecipes.user.entity.User;
-import com.cedric.shoppingrecipes.user.repository.UserRepository;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.ArgumentCaptor;
+
+import static org.mockito.Mockito.verify;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -28,8 +41,6 @@ import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class ShoppingListServiceTest {
@@ -109,6 +120,24 @@ class ShoppingListServiceTest {
         when(recipeIngredientRepository.findByRecipeId(recipeId)).thenReturn(List.of(ri));
     }
 
+    @Test
+    void shouldMergeOnlyMatchingLinesWhenRecipesHaveSeveralIngredients() {
+        Ingredient flour = ingredient(2L, "Farine");
+        Ingredient sugar = ingredient(3L, "Sucre");
+
+        stubRecipeLines(1L, line(butter, 50.0, "g"), line(flour, 100.0, "g"));
+        stubRecipeLines(2L, line(butter, 25.0, "g"), line(sugar, 30.0, "g"));
+
+        shoppingListService.createShoppingList(request(selection(1L, 4), selection(2L, 2)));
+
+        ShoppingList saved = savedList();
+
+        assertThat(saved.getItems()).hasSize(3);
+        assertThat(quantityOf(saved, butter, "g")).isCloseTo(250.0, within(0.0001)); // 50x4 + 25x2
+        assertThat(quantityOf(saved, flour, "g")).isCloseTo(400.0, within(0.0001));  // 100x4
+        assertThat(quantityOf(saved, sugar, "g")).isCloseTo(60.0, within(0.0001));   // 30x2
+    }
+
     private CreateShoppingListRequest.RecipeSelection selection(Long recipeId, int servings) {
         return new CreateShoppingListRequest.RecipeSelection(recipeId, servings);
     }
@@ -121,6 +150,45 @@ class ShoppingListServiceTest {
         return response.items().stream()
                 .filter(i -> i.unit().equals(unit))
                 .map(ShoppingListItemResponse::totalQuantity)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private Ingredient ingredient(Long id, String name) {
+        Ingredient ingredient = new Ingredient();
+        ingredient.setId(id);
+        ingredient.setName(name);
+        return ingredient;
+    }
+
+    private RecipeIngredient line(Ingredient ingredient, double quantityPerPerson, String unit) {
+        RecipeIngredient ri = new RecipeIngredient();
+        ri.setIngredient(ingredient);
+        ri.setQuantityPerPerson(quantityPerPerson);
+        ri.setUnit(unit);
+        return ri;
+    }
+
+    private void stubRecipeLines(Long recipeId, RecipeIngredient... lines) {
+        Recipe recipe = new Recipe();
+        recipe.setId(recipeId);
+        recipe.setName("Recette " + recipeId);
+
+        when(recipeRepository.findById(recipeId)).thenReturn(Optional.of(recipe));
+        when(recipeIngredientRepository.findByRecipeId(recipeId)).thenReturn(List.of(lines));
+    }
+
+    // Récupère la liste réellement passée à save() : on teste le calcul, pas le mapper
+    private ShoppingList savedList() {
+        ArgumentCaptor<ShoppingList> captor = ArgumentCaptor.forClass(ShoppingList.class);
+        verify(shoppingListRepository).save(captor.capture());
+        return captor.getValue();
+    }
+
+    private double quantityOf(ShoppingList list, Ingredient ingredient, String unit) {
+        return list.getItems().stream()
+                .filter(i -> i.getIngredient().getId().equals(ingredient.getId()) && i.getUnit().equals(unit))
+                .map(ShoppingListItem::getTotalQuantity)
                 .findFirst()
                 .orElseThrow();
     }
