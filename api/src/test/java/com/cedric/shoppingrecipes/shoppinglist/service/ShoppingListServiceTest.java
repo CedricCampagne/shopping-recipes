@@ -1,5 +1,11 @@
 package com.cedric.shoppingrecipes.shoppinglist.service;
 
+import com.cedric.shoppingrecipes.recipe.exception.RecipeNotFoundException;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+
 import com.cedric.shoppingrecipes.ingredient.entity.Ingredient;
 import com.cedric.shoppingrecipes.recipe.entity.Recipe;
 import com.cedric.shoppingrecipes.recipeingredient.entity.RecipeIngredient;
@@ -64,9 +70,11 @@ class ShoppingListServiceTest {
         User user = new User();
         user.setId(1L);
         user.setEmail("test@example.com");
-        when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+        lenient().when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
 
-        when(shoppingListRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        lenient().when(shoppingListRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        //when(userRepository.findByEmail("test@example.com")).thenReturn(Optional.of(user));
+        //when(shoppingListRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         butter = new Ingredient();
         butter.setId(1L);
@@ -137,6 +145,38 @@ class ShoppingListServiceTest {
         assertThat(quantityOf(saved, flour, "g")).isCloseTo(400.0, within(0.0001));  // 100x4
         assertThat(quantityOf(saved, sugar, "g")).isCloseTo(60.0, within(0.0001));   // 30x2
     }
+
+    @Test
+    void shouldRejectEmptyRecipeList() {
+        assertThatThrownBy(() -> shoppingListService.createShoppingList(request()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessage("La liste des recettes ne peut pas être vide.");
+
+        verify(shoppingListRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldRejectNullRecipeList() {
+        assertThatThrownBy(() -> shoppingListService.createShoppingList(new CreateShoppingListRequest(null)))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        verify(shoppingListRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldNotSaveAnythingWhenARecipeIsNotFound() {
+        stubRecipe(1L, "Recette 1", 50.0, "g");
+        when(recipeRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> shoppingListService.createShoppingList(
+                request(selection(1L, 4), selection(99L, 2))))
+                .isInstanceOf(RecipeNotFoundException.class);
+
+        verify(shoppingListRepository, never()).save(any());
+    }
+
+
+
 
     private CreateShoppingListRequest.RecipeSelection selection(Long recipeId, int servings) {
         return new CreateShoppingListRequest.RecipeSelection(recipeId, servings);
