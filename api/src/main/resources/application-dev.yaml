@@ -4,3 +4,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+  app:
+    auth:
+      cookie:
+        secure: false

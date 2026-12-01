@@ -31,7 +31,7 @@ class AuthControllerTest {
     @BeforeEach
     void setUp() {
         authService = mock(AuthService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService, new AuthCookieFactory()))
+        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService, new AuthCookieFactory(false, "Lax", 3_600_000L)))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
