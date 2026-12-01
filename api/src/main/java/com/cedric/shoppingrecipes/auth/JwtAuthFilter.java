@@ -52,7 +52,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         if (cookies != null) {
             for (Cookie cookie : cookies) {
-                if (cookie.getName().equals("access_token")) {
+                if (cookie.getName().equals(AuthCookieFactory.ACCESS_TOKEN_COOKIE)) {
                     token = cookie.getValue();
                     break;
                 }

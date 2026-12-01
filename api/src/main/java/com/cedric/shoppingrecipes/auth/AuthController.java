@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
+    private final AuthCookieFactory authCookieFactory;
 
     @PostMapping("/register")
     public UserResponse register(@Valid @RequestBody UserRegisterRequest request) {
@@ -36,15 +37,9 @@ public class AuthController {
     ) {
         LoginResult result = authService.login(request);
 
-        ResponseCookie cookie = ResponseCookie
-                .from("access_token", result.token())
-                .httpOnly(true)
-                .path("/")
-                .build();
-
         response.addHeader(
                 HttpHeaders.SET_COOKIE,
-                cookie.toString()
+                authCookieFactory.create(result.token()).toString()
         );
 
         return  ResponseEntity.ok(result.user());
@@ -52,16 +47,9 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout (HttpServletResponse response){
-        ResponseCookie cookie = ResponseCookie
-                .from("access_token", "")
-                .httpOnly(true)
-                .path("/")
-                .maxAge(0)
-                .build();
-
         response.addHeader(
                 HttpHeaders.SET_COOKIE,
-                cookie.toString()
+                authCookieFactory.clear().toString()
         );
 
         return ResponseEntity.ok().build();

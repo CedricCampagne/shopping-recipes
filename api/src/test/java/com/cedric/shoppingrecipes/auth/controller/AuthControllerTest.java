@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.cedric.shoppingrecipes.auth.AuthController;
+import com.cedric.shoppingrecipes.auth.AuthCookieFactory;
 import com.cedric.shoppingrecipes.auth.AuthService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -30,7 +31,7 @@ class AuthControllerTest {
     @BeforeEach
     void setUp() {
         authService = mock(AuthService.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService))
+        mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService, new AuthCookieFactory()))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
     }
