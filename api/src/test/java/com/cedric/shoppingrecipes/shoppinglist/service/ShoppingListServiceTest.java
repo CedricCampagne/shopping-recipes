@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 
+import com.cedric.shoppingrecipes.shoppinglist.ShoppingListStatus;
+
+import com.cedric.shoppingrecipes.shoppinglist.entity.ShoppingListRecipe;
 import com.cedric.shoppingrecipes.ingredient.entity.Ingredient;
 import com.cedric.shoppingrecipes.recipe.entity.Recipe;
 import com.cedric.shoppingrecipes.recipeingredient.entity.RecipeIngredient;
@@ -175,6 +178,33 @@ class ShoppingListServiceTest {
         verify(shoppingListRepository, never()).save(any());
     }
 
+    @Test
+    void shouldAttachTheListToTheCurrentUserWithStatusEnCours() {
+        stubRecipe(1L, "Recette 1", 50.0, "g");
+
+        shoppingListService.createShoppingList(request(selection(1L, 4)));
+
+        ShoppingList saved = savedList();
+
+        assertThat(saved.getUser().getEmail()).isEqualTo("test@example.com");
+        assertThat(saved.getStatus()).isEqualTo(ShoppingListStatus.EN_COURS);
+        assertThat(saved.getRecipes())
+                .extracting(ShoppingListRecipe::getServings)
+                .containsExactly(4);
+    }
+
+    @Test
+    void shouldAddUpQuantitiesWhenTheSameRecipeIsSelectedTwice() {
+        stubRecipe(1L, "Recette 1", 50.0, "g");
+
+        shoppingListService.createShoppingList(request(selection(1L, 4), selection(1L, 2)));
+
+        ShoppingList saved = savedList();
+
+        assertThat(saved.getItems()).hasSize(1);
+        assertThat(quantityOf(saved, butter, "g")).isCloseTo(300.0, within(0.0001)); // 50x4 + 50x2
+        assertThat(saved.getRecipes()).hasSize(2);
+    }
 
 
 
