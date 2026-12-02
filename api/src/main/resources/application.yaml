@@ -26,8 +26,8 @@ spring:
     locations:
       - classpath:db/migration
 
-  app:
-    auth:
-      cookie:
-        secure: true
-        same-site: Lax
+app:
+  auth:
+    cookie:
+      secure: true
+      same-site: Lax
