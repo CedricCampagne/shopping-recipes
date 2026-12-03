@@ -5,9 +5,11 @@ import { Recipe } from '../models/recipe';
 import { CreateRecipeRequest } from '../models/create-recipe-request';
 import { UpdateRecipeRequest } from '../models/update-recipe-request';
 
+import { environment } from '../../../environments/environment';
+
 @Injectable({ providedIn: 'root' })
 export class RecipesServices {
-  private apiUrl = 'http://localhost:8080/recipes';
+  private apiUrl = `${environment.apiUrl}/recipes`;
   private http = inject(HttpClient);
 
   getAll(): Observable<Recipe[]> {

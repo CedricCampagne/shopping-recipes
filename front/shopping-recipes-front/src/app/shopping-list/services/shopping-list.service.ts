@@ -3,12 +3,13 @@ import { RecipeIngredient } from '../../recipes/models/recipe-ingredient';
 import { CreateShoppingRequest } from '../models/create-shopping-list-request';
 import { HttpClient } from '@angular/common/http';
 import { ShoppingListResponse } from '../models/shopping-list-response';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class shoppingListService {
 
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/shopping-lists';
+  private apiUrl = `${environment.apiUrl}/shopping-lists`;
   private uidCounter = 0;
 
   // Panier local : ingredients

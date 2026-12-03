@@ -3,12 +3,13 @@ import { HttpClient } from '@angular/common/http';
 import { IngredientResponse } from '../models/ingredient-response';
 import { CreateIngredientRequest } from '../models/create-ingredient-request';
 import { UpdateIngredientRequest } from '../models/update-ingredient.request';
+import { environment } from '../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class IngredientsService {
   
   private http = inject(HttpClient)
-  private apiUrl = 'http://localhost:8080/ingredients';
+  private apiUrl = `${environment.apiUrl}/ingredients`;
 
   getAllIngredients() {
     return this.http.get<IngredientResponse[]>(`${this.apiUrl}`);

@@ -8,8 +8,10 @@ import { LoginRequest } from '../models/login-request';
 import { RegisterRequest } from '../models/register-request';
 import { UserResponse } from '../models/user-response';
 
+import { environment } from '../../../environments/environment';
+
 describe('AuthService', () => {
-  const apiUrl = 'http://localhost:8080/auth';
+  const apiUrl = `${environment.apiUrl}/auth`;
   const user: UserResponse = { id: 1, username: 'cedric', email: 'cedric@test.com' };
 
   let service: AuthService;
