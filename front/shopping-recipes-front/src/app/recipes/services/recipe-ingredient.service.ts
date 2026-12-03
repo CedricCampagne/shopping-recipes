@@ -8,7 +8,7 @@ import { environment } from '../../../environments/environment';
 export class RecipeIgredientService {
 
   private http = inject(HttpClient);
-  private apiUrl = `${environment.apiUrl}/recipe-ingredients`;
+  private apiUrl = `${environment.apiUrl}/recipe-ingredients/recipe`;
 
   getByRecipeId(recipeId: number): Observable<RecipeIngredient[]> {
     return this.http.get<RecipeIngredient[]>(`${this.apiUrl}/${recipeId}`);
