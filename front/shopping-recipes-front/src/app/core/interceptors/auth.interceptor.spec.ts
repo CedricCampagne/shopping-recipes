@@ -7,8 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { authInterceptor } from './auth.interceptor';
 import { AuthStateService } from '../../auth/services/auth-state.service';
 
+import { environment } from '../../../environments/environment';
+
+const url = `${environment.apiUrl}/recipes`;
+const meUrl = `${environment.apiUrl}/auth/me`;
 describe('authInterceptor', () => {
-  const url = 'http://localhost:8080/recipes';
 
   let http: HttpClient;
   let httpTesting: HttpTestingController;
@@ -93,9 +96,9 @@ describe('authInterceptor', () => {
     let error: unknown;
 
     // Act
-    http.get('http://localhost:8080/auth/me').subscribe({ error: (err) => (error = err) });
+    http.get(meUrl).subscribe({ error: (err) => (error = err) });
 
-    httpTesting.expectOne('http://localhost:8080/auth/me').flush('Non authentifié', {
+    httpTesting.expectOne(meUrl).flush('Non authentifié', {
       status: 401,
       statusText: 'Unauthorized',
     });

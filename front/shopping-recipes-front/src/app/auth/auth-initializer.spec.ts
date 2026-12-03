@@ -7,6 +7,10 @@ import { initializeAuth } from './auth-initializer';
 import { AuthStateService } from './services/auth-state.service';
 import { UserResponse } from './models/user-response';
 
+import { environment } from '../../environments/environment';
+
+const meUrl = `${environment.apiUrl}/auth/me`;
+
 describe('initializeAuth', () => {
   let httpTesting: HttpTestingController;
   let authState: AuthStateService;
@@ -35,7 +39,7 @@ describe('initializeAuth', () => {
       error: (err) => (error = err),
     });
 
-    httpTesting.expectOne('http://localhost:8080/auth/me').flush('Non authentifié', {
+    httpTesting.expectOne(meUrl).flush('Non authentifié', {
       status: 401,
       statusText: 'Unauthorized',
     });
@@ -55,7 +59,7 @@ describe('initializeAuth', () => {
       error: (err) => (error = err),
     });
 
-    httpTesting.expectOne('http://localhost:8080/auth/me').flush('Erreur serveur', {
+    httpTesting.expectOne(meUrl).flush('Erreur serveur', {
       status: 500,
       statusText: 'Internal Server Error',
     });
@@ -76,7 +80,7 @@ describe('initializeAuth', () => {
     // Act
     TestBed.runInInjectionContext(() => initializeAuth()).subscribe();
 
-    httpTesting.expectOne('http://localhost:8080/auth/me').flush(user);
+    httpTesting.expectOne(meUrl).flush(user);
 
     // Assert
     expect(authState.currentUser()).toEqual(user);

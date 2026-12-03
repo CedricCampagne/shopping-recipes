@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { RecipesServices } from "./recipes.service";
 import { CreateRecipeRequest } from '../models/create-recipe-request';
 
+import { environment } from '../../../environments/environment';
+
 describe('recipeService', ()=>{
     let service: RecipesServices;
     let httpTesting: HttpTestingController;
@@ -51,7 +53,7 @@ describe('recipeService', ()=>{
             });
 
             //Assert
-            const request = httpTesting.expectOne('http://localhost:8080/recipes');
+            const request = httpTesting.expectOne(`${environment.apiUrl}/recipes`);
 
             expect(request.request.method).toBe('POST');
             expect(request.request.body).toEqual(payload);
@@ -83,7 +85,7 @@ describe('recipeService', ()=>{
                 },
             });
 
-            const request = httpTesting.expectOne('http://localhost:8080/recipes');
+            const request = httpTesting.expectOne(`${environment.apiUrl}/recipes`);
 
             expect(request.request.method).toBe('POST');
             expect(request.request.body).toEqual(payload);
