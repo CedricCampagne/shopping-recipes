@@ -1,0 +1,78 @@
+<div class="flex flex-col gap-4 mb-6 sm:flex-row sm:justify-between sm:items-center">
+  <h1 class="text-2xl md:text-3xl font-bold text-text">
+    Ingrédients
+  </h1>
+
+  <app-ui-button (click)="goCreate()">
+    + Ajouter un ingrédient
+  </app-ui-button>
+</div>
+
+<!-- Filtres -->
+<div class="flex flex-col gap-4 mb-6">
+
+  <label for="name" class="text-sm font-medium text-text">
+    Rechercher un ingrédient :
+  </label>
+
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+
+    <input
+      type="text"
+      id="name"
+      class="w-full sm:max-w-md border border-gray-300 rounded-lg px-3 py-2
+             text-text bg-surface
+             focus:outline-none focus:border-primary
+             focus:ring-2 focus:ring-primary/20"
+      placeholder="Rechercher par nom..."
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
+    />
+
+    <select
+      class="w-full sm:w-auto border border-gray-300 rounded-lg px-3 py-2
+             text-text bg-surface
+             focus:outline-none focus:border-primary
+             focus:ring-2 focus:ring-primary/20"
+      [value]="selectedUnit()"
+      (change)="selectedUnit.set($any($event.target).value)"
+    >
+      <option value="">Toutes les unités</option>
+
+      @for (u of units(); track u) {
+        <option [value]="u">
+          {{ u.toLowerCase() }}
+        </option>
+      }
+    </select>
+
+    <app-ui-button
+      size="sm"
+      variant="secondary"
+      (click)="resetFilter()"
+    >
+      Réinitialiser
+    </app-ui-button>
+
+  </div>
+
+</div>
+
+<!-- Liste des ingrédients -->
+<div class="flex flex-col gap-4">
+
+  @for (i of filteredIngredients(); track i.id) {
+
+    <app-ingredient-card
+      [ingredient]="i"
+      [units]="units()"
+      [isEditing]="editingId() === i.id"
+      (edit)="startEdit($event)"
+      (delete)="delete($event)"
+      (updated)="editingId.set(null); loadIngredients()"
+      (editCancel)="cancelEdit()"
+    />
+
+  }
+
+</div>

@@ -31,3 +31,15 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### variables env ###
+.env
+.env.local
+.env.development
+.env.production
+.env.supabase
+
+.idea/
+
+### ficiher edite lors des test curl
+cookies.txt
