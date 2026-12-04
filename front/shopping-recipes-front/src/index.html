@@ -7,8 +7,50 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <!-- <link rel="preload" href="/images/home.webp" as="image"> -->
+        <style>
+      .boot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        min-height: 100vh;
+        padding: 1rem;
+        text-align: center;
+        background: #f7f5ef;
+        color: #252525;
+        font-family: Inter, system-ui, sans-serif;
+      }
+      .boot-spinner {
+        width: 2rem;
+        height: 2rem;
+        border: 3px solid #6b8e7233;
+        border-top-color: #6b8e72;
+        border-radius: 50%;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      .boot-text {
+        max-width: 28rem;
+        margin: 0;
+        color: #6b6b6b;
+      }
+      @keyframes boot-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <div class="boot" role="status">
+        <div class="boot-spinner" aria-hidden="true"></div>
+        <strong>Shopping Recipes</strong>
+        <p class="boot-text">
+          Chargement… Si le serveur était en veille (hébergement gratuit), son démarrage peut
+          prendre jusqu'à 2 minutes. Merci de patienter.
+        </p>
+      </div>
+    </app-root>
   </body>
 </html>
