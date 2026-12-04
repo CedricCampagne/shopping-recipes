@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { initializeAuth } from './auth-initializer';
 import { AuthStateService } from './services/auth-state.service';
@@ -26,6 +26,7 @@ describe('initializeAuth', () => {
 
   afterEach(() => {
     httpTesting.verify();
+    vi.useRealTimers();
   });
 
   it('should treat a 401 as "not logged in" without failing', () => {
@@ -89,4 +90,27 @@ describe('initializeAuth', () => {
     expect(authState.currentUser()).toEqual(user);
     expect(authState.isLoggedIn()).toBe(true);
   });
+
+  it('should start as logged out when the server does not answer in time', () => {
+    // Arrange
+    vi.useFakeTimers();
+    let result: unknown = 'not-emitted';
+    let error: unknown;
+
+    // Act
+    TestBed.runInInjectionContext(() => initializeAuth()).subscribe({
+      next: (value) => (result = value),
+      error: (err) => (error = err),
+    });
+
+    const request = httpTesting.expectOne(meUrl); // la requête part, personne ne répond
+    vi.advanceTimersByTime(5000);
+
+    // Assert
+    expect(error).toBeUndefined();
+    expect(result).toBeNull();
+    expect(authState.currentUser()).toBeNull();
+    expect(request.cancelled).toBe(true);
+  });
+
 });
