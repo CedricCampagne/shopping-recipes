@@ -50,22 +50,25 @@ describe('initializeAuth', () => {
     expect(authState.currentUser()).toBeNull();
   });
 
-  it('should propagate other errors and keep the user logged out', () => {
+  it('should start as logged out when the server fails (502, 500, network)', () => {
     // Arrange
+    let result: unknown = 'not-emitted';
     let error: unknown;
 
     // Act
     TestBed.runInInjectionContext(() => initializeAuth()).subscribe({
+      next: (value) => (result = value),
       error: (err) => (error = err),
     });
 
-    httpTesting.expectOne(meUrl).flush('Erreur serveur', {
-      status: 500,
-      statusText: 'Internal Server Error',
+    httpTesting.expectOne(meUrl).flush('Bad Gateway', {
+      status: 502,
+      statusText: 'Bad Gateway',
     });
 
     // Assert
-    expect((error as { status: number }).status).toBe(500);
+    expect(error).toBeUndefined();
+    expect(result).toBeNull();
     expect(authState.currentUser()).toBeNull();
   });
 
