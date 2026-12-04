@@ -51,7 +51,7 @@ describe('initializeAuth', () => {
     expect(authState.currentUser()).toBeNull();
   });
 
-  it('should start as logged out when the server fails (502, 500, network)', () => {
+  it('should start as logged out on a server error that is not retried (500)', () => {
     // Arrange
     let result: unknown = 'not-emitted';
     let error: unknown;
@@ -62,9 +62,9 @@ describe('initializeAuth', () => {
       error: (err) => (error = err),
     });
 
-    httpTesting.expectOne(meUrl).flush('Bad Gateway', {
-      status: 502,
-      statusText: 'Bad Gateway',
+    httpTesting.expectOne(meUrl).flush('Erreur serveur', {
+      status: 500,
+      statusText: 'Internal Server Error',
     });
 
     // Assert
@@ -91,7 +91,7 @@ describe('initializeAuth', () => {
     expect(authState.isLoggedIn()).toBe(true);
   });
 
-  it('should start as logged out when the server does not answer in time', () => {
+  it('should start as logged out after 3 minutes without any answer', () => {
     // Arrange
     vi.useFakeTimers();
     let result: unknown = 'not-emitted';
@@ -104,13 +104,42 @@ describe('initializeAuth', () => {
     });
 
     const request = httpTesting.expectOne(meUrl); // la requête part, personne ne répond
-    vi.advanceTimersByTime(5000);
 
-    // Assert
+    // Assert : on attend encore juste avant la limite
+    vi.advanceTimersByTime(179_999);
+    expect(result).toBe('not-emitted');
+
+    // Assert : on abandonne à la limite
+    vi.advanceTimersByTime(1);
     expect(error).toBeUndefined();
     expect(result).toBeNull();
     expect(authState.currentUser()).toBeNull();
     expect(request.cancelled).toBe(true);
   });
 
+  it.each([502, 503, 504])(
+    'should retry while the server is starting (%i) and restore the session',
+    (status) => {
+      // Arrange
+      vi.useFakeTimers();
+      const user: UserResponse = {
+        id: 1,
+        username: 'cedric',
+        email: 'cedric@test.com',
+      };
+
+      // Act
+      TestBed.runInInjectionContext(() => initializeAuth()).subscribe();
+
+      httpTesting.expectOne(meUrl).flush('Serveur en démarrage', {
+        status,
+        statusText: 'Service unavailable',
+      });
+      vi.advanceTimersByTime(3000);
+      httpTesting.expectOne(meUrl).flush(user);
+
+      // Assert
+      expect(authState.currentUser()).toEqual(user);
+    },
+  );
 });
