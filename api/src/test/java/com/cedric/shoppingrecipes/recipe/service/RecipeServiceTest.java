@@ -77,6 +77,7 @@ public class RecipeServiceTest {
                     "Salade",
                     "Une salade simple",
                     4,
+                    null,
                     List.of()
             );
 
@@ -129,6 +130,7 @@ public class RecipeServiceTest {
                             "Salade",
                             "Une salade simple",
                             4,
+                            null,
                             List.of(createRecipeIngredientRequest)
                     );
 
@@ -149,6 +151,7 @@ public class RecipeServiceTest {
                     "Salade",
                     "Une salade simple",
                     4,
+                    null,
                     List.of()
             );
 
@@ -160,6 +163,35 @@ public class RecipeServiceTest {
 
             //Assert
             assertEquals(response, result);
+        }
+
+        @Test
+        void shouldSaveImageUrlWhenCreatingRecipe() {
+            //Arrange
+            Ingredient tomato = new Ingredient();
+            tomato.setId(1L);
+            tomato.setName("Tomate");
+            tomato.setUnit(Unit.g);
+
+            CreateRecipeRequest request = new CreateRecipeRequest(
+                    "Salade",
+                    "Une salade simple",
+                    4,
+                    "https://exemple.com/salade.jpg",
+                    List.of(new CreateRecipeIngredientRequest(1L, 1.0))
+            );
+
+            when(ingredientRepository.findById(1L)).thenReturn(Optional.of(tomato));
+            when(recipeRepository.save(any(Recipe.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            //Act
+            recipeService.create(request);
+
+            //Assert
+            ArgumentCaptor<Recipe> captor = ArgumentCaptor.forClass(Recipe.class);
+            verify(recipeRepository).save(captor.capture());
+            assertEquals("https://exemple.com/salade.jpg", captor.getValue().getImageUrl());
         }
 
         @Test
@@ -195,6 +227,7 @@ public class RecipeServiceTest {
                             "Salade",
                             "Une salade simple",
                             4,
+                            null,
                             List.of(
                                     tomatoRequest,
                                     onionRequest
@@ -221,6 +254,7 @@ public class RecipeServiceTest {
                     "Salade",
                     "Une salade simple",
                     4,
+                    null,
                     List.of()
             );
 
@@ -250,6 +284,7 @@ public class RecipeServiceTest {
                             "Salade",
                             "Une salade simple",
                             4,
+                            null,
                             List.of(ingredientRequest)
                     );
 
@@ -274,6 +309,7 @@ public class RecipeServiceTest {
                     "Pâtes au beurre",
                     "Une recette simple",
                     4,
+                    null,
                     List.of(new CreateRecipeIngredientRequest(1L, 100.0))
             );
 
@@ -290,7 +326,7 @@ public class RecipeServiceTest {
         @Test
         void create_shouldThrowDuplicateRecipeIngredientException_whenSameIngredientTwice() {
             CreateRecipeRequest request = new CreateRecipeRequest(
-                    "Nom", "Description", 2,
+                    "Nom", "Description", 2,null,
                     List.of(
                             new CreateRecipeIngredientRequest(1L, 1.0),
                             new CreateRecipeIngredientRequest(1L, 2.0)));
@@ -401,6 +437,7 @@ public class RecipeServiceTest {
                             "Salade améliorée",
                             "Une meilleure salade",
                             4,
+                            null,
                             List.of(ingredientRequest)
                     );
 
@@ -418,6 +455,7 @@ public class RecipeServiceTest {
                     "Salade améliorée",
                     "Une meilleure salade",
                     4,
+                    null,
                     List.of()
             );
 
@@ -430,95 +468,142 @@ public class RecipeServiceTest {
             //Assert
             assertEquals(response, result);
         }
-    @Test
-        void shouldUpdateRecipeWithNewIngredient(){
+
+        @Test
+        void shouldUpdateImageUrlWhenUpdatingRecipe() {
+            //Arrange
             Long recipeId = 1L;
+
+            Ingredient tomato = new Ingredient();
+            tomato.setId(1L);
+            tomato.setName("Tomate");
 
             Recipe recipe = new Recipe();
             recipe.setId(recipeId);
             recipe.setName("Salade");
-            recipe.setDescription("Ancienne description");
+            recipe.setDescription("Une salade");
             recipe.setServings(2);
-
-            Long ingredientId = 1L;
-
-            Ingredient tomato = new Ingredient();
-            tomato.setId(ingredientId);
-            tomato.setName("Tomate");
-            tomato.setUnit(Unit.g);
-
-            Long recipeIngredientId = 10L;
+            recipe.setImageUrl(null);
 
             RecipeIngredient recipeIngredient = new RecipeIngredient();
-            recipeIngredient.setId(recipeIngredientId);
+            recipeIngredient.setId(10L);
             recipeIngredient.setRecipe(recipe);
             recipeIngredient.setIngredient(tomato);
             recipeIngredient.setQuantityPerPerson(1.0);
             recipeIngredient.setUnit("piece");
-
             recipe.setIngredients(new ArrayList<>(List.of(recipeIngredient)));
 
-            Long onionId = 2L;
-
-            Ingredient onion = new Ingredient();
-            onion.setId(onionId);
-            onion.setName("Oignon");
-            onion.setUnit(Unit.g);
-
-            UpdateRecipeIngredientRequest onionRequest =
-                    new UpdateRecipeIngredientRequest(
-                            null,       // ⭐ nouveau RecipeIngredient
-                            onionId,
-                            0.5
-                    );
-
-            UpdateRecipeIngredientRequest tomatoRequest =
-                    new UpdateRecipeIngredientRequest(
-                            recipeIngredientId, // ID existant
-                            ingredientId,
-                            1.0
-                    );
-
-            UpdateRecipeRequest request =
-                    new UpdateRecipeRequest(
-                            "Salade avec oignon",
-                            "Une salade améliorée",
-                            4,
-                            List.of(
-                                    tomatoRequest, // existant → conservé
-                                    onionRequest   // id null → nouveau
-                            )
-                    );
-
-            when(recipeRepository.findByIdWithIngredients(recipeId))
-                    .thenReturn(Optional.of(recipe));
-
-            when(ingredientRepository.findById(ingredientId))
-                    .thenReturn(Optional.of(tomato));
-
-            when(ingredientRepository.findById(onionId))
-                    .thenReturn(Optional.of(onion));
-
-            when(recipeRepository.save(any(Recipe.class)))
-                    .thenReturn(recipe);
-
-            RecipeDetailResponse response = new RecipeDetailResponse(
-                    recipeId,
-                    "Salade améliorée",
-                    "Une meilleure salade",
-                    4,
-                    List.of()
+            UpdateRecipeRequest request = new UpdateRecipeRequest(
+                    "Salade",
+                    "Une salade",
+                    2,
+                    "https://exemple.com/salade.jpg",
+                    List.of(new UpdateRecipeIngredientRequest(10L, 1L, 1.0))
             );
 
-            when(recipeMapper.toDetailResponse(recipe))
-                    .thenReturn(response);
+            when(recipeRepository.findByIdWithIngredients(recipeId)).thenReturn(Optional.of(recipe));
+            when(ingredientRepository.findById(1L)).thenReturn(Optional.of(tomato));
+            when(recipeRepository.save(any(Recipe.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
 
             //Act
-            RecipeDetailResponse result = recipeService.update(recipeId, request);
+            recipeService.update(recipeId, request);
 
             //Assert
-            assertEquals(response, result);
+            assertEquals("https://exemple.com/salade.jpg", recipe.getImageUrl());
         }
+
+        @Test
+            void shouldUpdateRecipeWithNewIngredient(){
+                Long recipeId = 1L;
+
+                Recipe recipe = new Recipe();
+                recipe.setId(recipeId);
+                recipe.setName("Salade");
+                recipe.setDescription("Ancienne description");
+                recipe.setServings(2);
+
+                Long ingredientId = 1L;
+
+                Ingredient tomato = new Ingredient();
+                tomato.setId(ingredientId);
+                tomato.setName("Tomate");
+                tomato.setUnit(Unit.g);
+
+                Long recipeIngredientId = 10L;
+
+                RecipeIngredient recipeIngredient = new RecipeIngredient();
+                recipeIngredient.setId(recipeIngredientId);
+                recipeIngredient.setRecipe(recipe);
+                recipeIngredient.setIngredient(tomato);
+                recipeIngredient.setQuantityPerPerson(1.0);
+                recipeIngredient.setUnit("piece");
+
+                recipe.setIngredients(new ArrayList<>(List.of(recipeIngredient)));
+
+                Long onionId = 2L;
+
+                Ingredient onion = new Ingredient();
+                onion.setId(onionId);
+                onion.setName("Oignon");
+                onion.setUnit(Unit.g);
+
+                UpdateRecipeIngredientRequest onionRequest =
+                        new UpdateRecipeIngredientRequest(
+                                null,       // ⭐ nouveau RecipeIngredient
+                                onionId,
+                                0.5
+                        );
+
+                UpdateRecipeIngredientRequest tomatoRequest =
+                        new UpdateRecipeIngredientRequest(
+                                recipeIngredientId, // ID existant
+                                ingredientId,
+                                1.0
+                        );
+
+                UpdateRecipeRequest request =
+                        new UpdateRecipeRequest(
+                                "Salade avec oignon",
+                                "Une salade améliorée",
+                                4,
+                                null,
+                                List.of(
+                                        tomatoRequest, // existant → conservé
+                                        onionRequest   // id null → nouveau
+                                )
+                        );
+
+                when(recipeRepository.findByIdWithIngredients(recipeId))
+                        .thenReturn(Optional.of(recipe));
+
+                when(ingredientRepository.findById(ingredientId))
+                        .thenReturn(Optional.of(tomato));
+
+                when(ingredientRepository.findById(onionId))
+                        .thenReturn(Optional.of(onion));
+
+                when(recipeRepository.save(any(Recipe.class)))
+                        .thenReturn(recipe);
+
+                RecipeDetailResponse response = new RecipeDetailResponse(
+                        recipeId,
+                        "Salade améliorée",
+                        "Une meilleure salade",
+                        4,
+                        null,
+                        List.of()
+                );
+
+                when(recipeMapper.toDetailResponse(recipe))
+                        .thenReturn(response);
+
+                //Act
+                RecipeDetailResponse result = recipeService.update(recipeId, request);
+
+                //Assert
+                assertEquals(response, result);
+            }
 
         @Test
         void shouldUpdateRecipeWhenIngredientChanged(){
@@ -567,6 +652,7 @@ public class RecipeServiceTest {
                             "Salade avec oignon",
                             "Une salade améliorée",
                             4,
+                            null,
                             List.of(
                                     onionRequest
                             )
@@ -586,6 +672,7 @@ public class RecipeServiceTest {
                     "Salade améliorée",
                     "Une meilleure salade",
                     4,
+                    null,
                     List.of()
             );
 
@@ -605,7 +692,7 @@ public class RecipeServiceTest {
         when(recipeRepository.findByIdWithIngredients(999L)).thenReturn(Optional.empty());
 
         UpdateRecipeRequest request = new UpdateRecipeRequest(
-                "Nom", "Description", 2, List.of());
+                "Nom", "Description", 2,null, List.of());
 
         assertThrows(RecipeNotFoundException.class, () -> recipeService.update(999L, request));
 
@@ -636,7 +723,7 @@ public class RecipeServiceTest {
         recipe.setIngredients(new ArrayList<>(List.of(existing)));
 
         UpdateRecipeRequest request = new UpdateRecipeRequest(
-                "Gâteau", "Une description assez longue", 4,
+                "Gâteau", "Une description assez longue", 4,null,
                 List.of(
                         new UpdateRecipeIngredientRequest(10L, 1L, 150.0),
                         new UpdateRecipeIngredientRequest(null, 2L, 5.0)
@@ -681,7 +768,7 @@ public class RecipeServiceTest {
         recipe.setIngredients(new ArrayList<>(List.of(existing)));
 
         UpdateRecipeRequest request = new UpdateRecipeRequest(
-                "Pâtes", "Une description assez longue", 4,
+                "Pâtes", "Une description assez longue", 4,null,
                 List.of(new UpdateRecipeIngredientRequest(10L, 4L, 20.0))
         );
 
@@ -701,7 +788,7 @@ public class RecipeServiceTest {
         when(recipeRepository.findByIdWithIngredients(1L)).thenReturn(Optional.of(new Recipe()));
 
         UpdateRecipeRequest request = new UpdateRecipeRequest(
-                "Nom", "Description", 2,
+                "Nom", "Description", 2,null,
                 List.of(
                         new UpdateRecipeIngredientRequest(null, 1L, 1.0),
                         new UpdateRecipeIngredientRequest(null, 1L, 2.0)));

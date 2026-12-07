@@ -25,11 +25,11 @@ class RecipeIngredientsValidationTest {
     }
 
     private CreateRecipeRequest create(List<CreateRecipeIngredientRequest> lines) {
-        return new CreateRecipeRequest("Tarte", DESCRIPTION, 4, lines);
+        return new CreateRecipeRequest("Tarte", DESCRIPTION, 4,null, lines);
     }
 
     private UpdateRecipeRequest update(List<UpdateRecipeIngredientRequest> lines) {
-        return new UpdateRecipeRequest("Tarte", DESCRIPTION, 4, lines);
+        return new UpdateRecipeRequest("Tarte", DESCRIPTION, 4,null, lines);
     }
 
     private CreateRecipeRequest createWithLine(Long ingredientId, Double quantity, String unit) {

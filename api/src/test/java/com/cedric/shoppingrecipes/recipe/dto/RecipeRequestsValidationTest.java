@@ -34,11 +34,11 @@ class RecipeRequestsValidationTest {
     }
 
     private CreateRecipeRequest create(String name, String description, Integer servings) {
-        return new CreateRecipeRequest(name, description, servings, List.of());
+        return new CreateRecipeRequest(name, description, servings,null, List.of());
     }
 
     private UpdateRecipeRequest update(String name, String description, Integer servings) {
-        return new UpdateRecipeRequest(name, description, servings, List.of());
+        return new UpdateRecipeRequest(name, description, servings,null, List.of());
     }
 
     // --- CreateRecipeRequest ---

@@ -23,6 +23,8 @@ public record CreateRecipeRequest(
         @Min(value = 1, message = "Le nombre de portions doit être au moins 1")
         Integer servings,
 
+        String imageUrl,
+
         @NotEmpty(message = "La recette doit contenir au moins un ingrédient")
         @Valid
         List<CreateRecipeIngredientRequest> ingredients
