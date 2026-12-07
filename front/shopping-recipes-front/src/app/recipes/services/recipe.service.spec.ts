@@ -37,6 +37,7 @@ describe('recipeService', ()=>{
                 name: 'Salade tomate',
                 description: 'Une salade simple aux tomates',
                 servings: 4,
+                imageUrl: null,
                 ingredients: [
                     {
                     ingredientId: 1,
@@ -68,6 +69,7 @@ describe('recipeService', ()=>{
                 name: 'Salade tomate',
                 description: 'Une salade simple aux tomates',
                 servings: 4,
+                imageUrl: null,
                 ingredients: [
                 {
                     ingredientId: 1,
