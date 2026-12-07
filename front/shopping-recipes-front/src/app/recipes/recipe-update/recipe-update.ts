@@ -14,6 +14,11 @@ import { Ingredient } from '../models/ingredient';
 import { IngredientsService } from '../../ingredient/services/ingredients.service';
 import { UIStore } from '../../shared/ui.store';
 import { UiButton } from '../../shared/ui/ui-button/ui-button';
+import {
+  IMAGE_URL_MAX_LENGTH,
+  IMAGE_URL_PATTERN,
+  normalizeImageUrl,
+} from '../../shared/utils/normalize-image-url.utils';
 
 @Component({
   selector: 'app-recipe-update',
@@ -52,6 +57,10 @@ export class RecipeUpdate {
       Validators.minLength(15),
       Validators.pattern(/^\S.*$/),
     ]),
+    imageUrl: new FormControl('', [
+      Validators.maxLength(IMAGE_URL_MAX_LENGTH),
+      Validators.pattern(IMAGE_URL_PATTERN),
+    ]),
     servings: new FormControl(4, [Validators.required, Validators.min(1)]),
   });
 
@@ -82,6 +91,7 @@ export class RecipeUpdate {
       name: recipe.name,
       description: recipe.description,
       servings: recipe.servings,
+      imageUrl: recipe.imageUrl ?? '',
     });
   }
 
@@ -136,6 +146,7 @@ export class RecipeUpdate {
       name: this.form.value.name!,
       description: this.form.value.description!,
       servings: Number(this.form.value.servings),
+      imageUrl: normalizeImageUrl(this.form.controls.imageUrl.value),
       ingredients: this.updateIngredients().map(({ id, ingredientId, quantityPerPerson }) => ({
         id,
         ingredientId,
