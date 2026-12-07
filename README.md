@@ -138,4 +138,4 @@ Chaque fusion dans `main` déclenche le redéploiement.
 ## Auteur
 
 **Cédric Campagne**, développeur web en reconversion professionnelle.
-[LinkedIn](https://www.linkedin.com/in/VOTRE-PROFIL) · [Portfolio](https://VOTRE-PORTFOLIO)
+[LinkedIn](https://www.linkedin.com/in/c%C3%A9driccampagne/) · [Portfolio](https://portfolio-a-wine.vercel.app/)
