@@ -152,11 +152,36 @@ class RecipeRequestsValidationTest {
         assertTrue(violates(createWithImage(imageUrl), "imageUrl", Pattern.class));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/images/tarte.webp",
+            "/images/recipes/tarte-aux-pommes_2.webp"
+    })
+    void create_shouldAcceptImagePathFromPublicImages(String imageUrl) {
+        assertTrue(isValid(createWithImage(imageUrl), "imageUrl"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/images/",
+            "/images/../secret.txt",
+            "/images/recipes/../../secret.txt",
+            "/autre/tarte.webp",
+            "images/tarte.webp",
+            "//exemple.com/tarte.jpg",
+            "/images/ma tarte.webp",
+            "/images/tarte.webp?x=<script>"
+    })
+    void create_shouldRejectUnsafeImagePath(String imageUrl) {
+        assertTrue(violates(createWithImage(imageUrl), "imageUrl", Pattern.class));
+    }
+
     @Test
     void update_shouldApplySameImageUrlRules() {
         assertTrue(isValid(updateWithImage(null), "imageUrl"));
         assertTrue(isValid(updateWithImage("https://exemple.com/tarte.jpg"), "imageUrl"));
         assertTrue(violates(updateWithImage("javascript:alert(1)"), "imageUrl", Pattern.class));
         assertTrue(violates(updateWithImage("https://" + "a".repeat(493)), "imageUrl", Size.class));
+        assertTrue(isValid(updateWithImage("/images/recipes/tarte.webp"), "imageUrl"));
     }
 }

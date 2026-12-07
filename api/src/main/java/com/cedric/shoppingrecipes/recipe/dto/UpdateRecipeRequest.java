@@ -21,8 +21,8 @@ public record UpdateRecipeRequest(
 
         @Size(max = 500, message = "Le lien de l'image ne doit pas dépasser 500 caractères")
         @Pattern(
-                regexp = "^https://\\S+$",
-                message = "Le lien de l'image doit commencer par https:// et ne pas contenir d'espace"
+                regexp = "^(https://\\S+|/images/(?!.*\\.\\.)[A-Za-z0-9_./-]+)$",
+                message = "L'image doit être un lien https:// ou un chemin /images/..., sans espace ni caractère spécial"
         )
         String imageUrl,
 
