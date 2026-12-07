@@ -6,12 +6,8 @@ Composez vos listes de courses à partir de vos recettes : l'application ajuste 
 
 > **Bon à savoir** : le projet est hébergé gratuitement. Après 15 minutes sans visite, l'API se met en veille. La première connexion peut alors prendre **jusqu'à 2 minutes** ; ensuite, tout est instantané.
 
-<!--
-Ajouter 2 ou 3 captures dans docs/screenshots/ puis décommenter :
-
 ![Liste de courses](docs/screenshots/shopping-list.png)
 ![Détail d'une recette](docs/screenshots/recipe-detail.png)
--->
 
 ## Fonctionnalités
 
@@ -142,4 +138,4 @@ Chaque fusion dans `main` déclenche le redéploiement.
 ## Auteur
 
 **Cédric Campagne**, développeur web en reconversion professionnelle.
-[LinkedIn](https://www.linkedin.com/in/VOTRE-PROFIL) · [Portfolio](https://VOTRE-PORTFOLIO)
+[LinkedIn](https://www.linkedin.com/in/c%C3%A9driccampagne/) · [Portfolio](https://portfolio-a-wine.vercel.app/)
