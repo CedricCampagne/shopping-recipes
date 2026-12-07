@@ -10,8 +10,11 @@ import { CreateRecipeRequest } from '../models/create-recipe-request';
 import { IngredientModal } from '../../ingredient/ingredient-modal/ingredient-modal';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { UiButton } from '../../shared/ui/ui-button/ui-button';
-import { normalizeImageUrl } from '../../shared/utils/normalize-image-url.utils';
-
+import {
+  IMAGE_URL_MAX_LENGTH,
+  IMAGE_URL_PATTERN,
+  normalizeImageUrl,
+} from '../../shared/utils/normalize-image-url.utils';
 @Component({
   selector: 'app-recipe-form',
   imports: [ReactiveFormsModule, IngredientModal, UiButton],
@@ -48,8 +51,8 @@ export class RecipeForm {
       Validators.pattern(/^\S.*$/),
     ]),
     imageUrl: new FormControl('', [
-      Validators.maxLength(500),
-      Validators.pattern(/^\s*(https:\/\/\S+|\/images\/(?!.*\.\.)[A-Za-z0-9_./-]+)\s*$/),
+      Validators.maxLength(IMAGE_URL_MAX_LENGTH),
+      Validators.pattern(IMAGE_URL_PATTERN),
     ]),
     servings: new FormControl(4, [Validators.required, Validators.min(1)]),
     ingredientSelect: new FormControl<number | null>(null),
