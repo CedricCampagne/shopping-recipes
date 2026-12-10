@@ -18,7 +18,8 @@ public class RecipeMapper {
                 recipe.getId(),
                 recipe.getName(),
                 recipe.getDescription(),
-                recipe.getServings()
+                recipe.getServings(),
+                recipe.getImageUrl()
         );
     }
 
@@ -28,6 +29,7 @@ public class RecipeMapper {
                 recipe.getName(),
                 recipe.getDescription(),
                 recipe.getServings(),
+                recipe.getImageUrl(),
                 recipe.getIngredients().stream()
                         .map(recipeIngredientMapper::toResponse)
                         .toList()

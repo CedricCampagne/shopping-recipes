@@ -30,6 +30,9 @@ public class Recipe {
 
     private Integer servings;
 
+    @Column(name = "image_url", length = 500)
+    private String imageUrl;
+
     @OneToMany(
             mappedBy = "recipe",
             cascade = CascadeType.ALL,
