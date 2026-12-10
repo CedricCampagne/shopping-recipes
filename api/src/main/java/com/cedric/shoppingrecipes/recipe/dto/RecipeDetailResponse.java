@@ -9,6 +9,7 @@ public record RecipeDetailResponse(
         String name,
         String description,
         Integer servings,
+        String imageUrl,
         List<RecipeIngredientResponse> ingredients
 ) {
 }

@@ -4,5 +4,6 @@ export interface CreateRecipeRequest {
   name: string;
   description: string;
   servings: number;
+  imageUrl: string | null;
   ingredients: RecipeIngredientRequest[];
 }

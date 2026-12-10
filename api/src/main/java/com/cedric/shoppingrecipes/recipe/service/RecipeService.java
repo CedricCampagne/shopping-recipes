@@ -72,6 +72,7 @@ public class RecipeService {
         recipe.setName(request.name());
         recipe.setDescription(request.description());
         recipe.setServings(request.servings());
+        recipe.setImageUrl(request.imageUrl());
 
         // Création des RecipeIngredient
         List<RecipeIngredient> recipeIngredients = request.ingredients().stream()
@@ -114,6 +115,7 @@ public class RecipeService {
         recipe.setName(request.name());
         recipe.setDescription(request.description());
         recipe.setServings(request.servings());
+        recipe.setImageUrl(request.imageUrl());
 
         // 3) Construire une nouvelle liste de RecipeIngredient à partir du DTO UpdateRecipeRequest
         //    Pour chaque élément du DTO :

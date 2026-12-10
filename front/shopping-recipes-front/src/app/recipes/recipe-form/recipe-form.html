@@ -80,6 +80,36 @@
       }
     </div>
 
+    <!-- Image -->
+    <div class="flex flex-col gap-1">
+      <label for="imageUrl" class="text-sm font-medium text-text">
+        Image (facultatif)
+      </label>
+
+      <input
+        id="imageUrl"
+        type="text"
+        formControlName="imageUrl"
+        placeholder="https://exemple.com/photo.jpg ou /images/recipes/ma-recette.webp"
+        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-text bg-surface
+               focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+      />
+
+      <p class="text-text-muted text-xs">
+        Un lien https:// ou un chemin vers une image du projet (dossier public/images).
+      </p>
+
+      @if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('pattern')) {
+        <p class="text-danger text-sm">
+          Utilise un lien https:// ou un chemin /images/..., sans espace ni caractère spécial
+        </p>
+      } @else if (form.controls.imageUrl.touched && form.controls.imageUrl.hasError('maxlength')) {
+        <p class="text-danger text-sm">
+          Le lien ne doit pas dépasser 500 caractères
+        </p>
+      }
+    </div>
+
     <!-- Portions -->
     <div class="flex flex-col gap-1">
       <label for="servings" class="text-sm font-medium text-text">
